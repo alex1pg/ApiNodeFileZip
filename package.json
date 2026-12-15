@@ -1,0 +1,21 @@
+{
+  "name": "apinodefilezip",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alex1pg/ApiNodeFileZip.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/alex1pg/ApiNodeFileZip/issues"
+  },
+  "homepage": "https://github.com/alex1pg/ApiNodeFileZip#readme"
+}
