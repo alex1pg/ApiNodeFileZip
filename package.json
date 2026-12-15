@@ -2,10 +2,12 @@
   "name": "apinodefilezip",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "src/server.ts",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "fastify start ./src/server.js"
+    "start": "node src/server.ts",
+    "dev": "node --watch src/server.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
@@ -14,13 +16,12 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "bugs": {
     "url": "https://github.com/alex1pg/ApiNodeFileZip/issues"
   },
   "homepage": "https://github.com/alex1pg/ApiNodeFileZip#readme",
   "dependencies": {
-    "fastify-cli": "^8.0.4"
+    "fastify": "^5.12.9"
   },
   "devDependencies": {
     "@types/node": "^26.6.12"
