@@ -7,17 +7,14 @@ const importRoutes: FastifyPluginAsync = async (app) => {
     const orderService = Services();
 
     app.post('/orders/import', async (request, reply) => {
-        // 1. Upload: un solo file multipart (limite 5 MB configurato in app.ts)
         const upload = await request.file();
         if (!upload) {
             throw new ZipError('Nessun file caricato: invia un file ZIP in multipart/form-data');
         }
-        const buffer = await upload.toBuffer(); // lancia 413 se supera il limite
+        const buffer = await upload.toBuffer();
 
-        // 2. Lettura ZIP (controlli anti zip-bomb / path traversal in zip.ts)
         const files = readJsonFromZip(buffer);
 
-        // 3. Validazione di TUTTI i dati prima di toccare il DB
         const { orders, errors } = validateImport(files);
         if (errors.length > 0) {
             return reply.code(422).send({
@@ -26,13 +23,12 @@ const importRoutes: FastifyPluginAsync = async (app) => {
             });
         }
 
-        // 4. Import transazionale: crea i nuovi, aggiorna gli esistenti
         try {
             const { created, updated } = await orderService.ImportOrders(orders);
             return {
                 created,
                 updated,
-                orders: orders.map((o) => ({ id: o.Id, nome: o.nome, status: o.status })),
+                orders: orders.map((o) => ({ id: o.Id, nome: o.Nome, status: o.Status })),
             };
         } catch (error) {
             request.log.error(error, 'Importazione ordini fallita');

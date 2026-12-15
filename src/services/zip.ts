@@ -17,7 +17,6 @@ const MAX_ENTRIES = 50;
 const MAX_FILE_SIZE = 2 * 1024 * 1024;    // 2 MB decompressi per file
 const MAX_TOTAL_SIZE = 10 * 1024 * 1024;  // 10 MB decompressi in totale
 
-// Un vero ZIP inizia con i byte "PK\x03\x04"
 const isZip = (b: Buffer) =>
     b.length >= 4 && b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04;
 
@@ -50,7 +49,6 @@ export function readJsonFromZip(buffer: Buffer): ExtractedJsonFile[] {
             throw new ZipError(`Nome file non sicuro: ${name}`);
         }
 
-        // Controllo la dimensione PRIMA di decomprimere (protezione zip bomb)
         const size = entry.header.size;
         totalSize += size;
         if (size > MAX_FILE_SIZE || totalSize > MAX_TOTAL_SIZE) {

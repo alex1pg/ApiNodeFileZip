@@ -3,7 +3,7 @@ import { readJsonFromZip, ZipError } from '../services/zip.ts';
 import { Services } from '../service.ts';
 import AdmZip from 'adm-zip';
 
-const PAGE_SIZE = 500          // ordini per file JSON
+const PAGE_SIZE = 500
 const MAX_ORDERS = 50_000  
 
 const readRoutes: FastifyPluginAsync = async (app) => {
@@ -13,8 +13,6 @@ const readRoutes: FastifyPluginAsync = async (app) => {
             return reply.code(400).send({ error: 'Nessun file caricato' });
         }
 
-        // Se supera il limite, multipart lancia un errore con statusCode 413
-        // e Fastify risponde da solo.
         const buffer = await part.toBuffer();
 
         try {
@@ -24,7 +22,7 @@ const readRoutes: FastifyPluginAsync = async (app) => {
             if (err instanceof ZipError) {
                 return reply.code(err.statusCode).send({ error: err.message });
             }
-            throw err; // errore imprevisto: Fastify risponde 500 e lo logga
+            throw err;
         }
     });
 
@@ -45,7 +43,7 @@ const readRoutes: FastifyPluginAsync = async (app) => {
         offset += orders.length
         fileIndex++
 
-        if (orders.length < PAGE_SIZE) break // ultima pagina
+        if (orders.length < PAGE_SIZE) break
         if (offset >= MAX_ORDERS) {
             return reply.code(413).send({
             error: `Troppi ordini da esportare (massimo ${MAX_ORDERS})`,
@@ -59,7 +57,6 @@ const readRoutes: FastifyPluginAsync = async (app) => {
         return reply.code(503).send({ error: 'Database non disponibile' })
     }
 
-    // nessun ordine: uno ZIP con un file vuoto è meglio di uno ZIP senza file
     if (fileIndex === 1) {
         zip.addFile('ordini-001.json', Buffer.from('[]', 'utf-8'))
     }

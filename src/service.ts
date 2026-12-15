@@ -27,52 +27,39 @@ async function withPool<T>(fn:(pool: ConnectionPool) => Promise<T>): Promise<T>{
     }
 }
 
-// Prima prova l'UPDATE; se non tocca righe l'ordine non esiste e lo inserisce.
-// Restituisce created = 1 (inserito) oppure 0 (aggiornato).
-const UPSERT_SQL = `
-    UPDATE Orders SET Status = @Status, Nome = @Nome WHERE Id = @Id;
-    IF @@ROWCOUNT = 0
-    BEGIN
-        INSERT INTO Orders (Id, Status, Nome) VALUES (@Id, @Status, @Nome);
-        SELECT CAST(1 AS bit) AS created;
-    END
-    ELSE
-        SELECT CAST(0 AS bit) AS created;
-`;
-
 export function Services() : OrderService{
     return{
         async GetOrderById(id: string): Promise<Order | null>{
             return withPool(async(pool) => {
-                const result = await pool
+                const getOrderQuery = await pool
                     .request()
                     .input('Id', sql.UniqueIdentifier, id)
                     .query('SELECT * FROM Orders WHERE Id = @Id');
-                return result.recordset[0] || null;
+                return getOrderQuery.recordset[0] || null;
             })
         },
 
         async CreateOrder(order: Order) {
             return withPool(async(pool) => {
-                const result = await pool
+                const createQuery = await pool
                     .request()
                     .input('Id', sql.UniqueIdentifier, order.Id)
-                    .input('Status', sql.NVarChar(7), order.status)
-                    .input('Nome', sql.NVarChar(50), order.nome)
+                    .input('Status', sql.NVarChar(7), order.Status)
+                    .input('Nome', sql.NVarChar(50), order.Nome)
                     .query('INSERT INTO Orders (Id, Status, Nome) VALUES (@Id, @Status, @Nome)');
-                return result.recordset[0]
+                return createQuery.recordset[0]
             })
         },
 
         async UpdateOrderStatus(order: Order){
             return withPool(async(pool) => {
-                const result = await pool
+                const updateQuery = await pool
                     .request()
                     .input('Id', sql.UniqueIdentifier, order.Id)
-                    .input('Status', sql.NVarChar(7), order.status)
-                    .input('Nome', sql.NVarChar(50), order.nome)
+                    .input('Status', sql.NVarChar(7), order.Status)
+                    .input('Nome', sql.NVarChar(50), order.Nome)
                     .query('UPDATE Orders SET Status = @Status, Nome = @Nome WHERE Id = @Id');
-                return result.recordset[0]
+                return updateQuery.recordset[0]
             })
         },
 
@@ -87,12 +74,9 @@ export function Services() : OrderService{
             })
         },
 
-        // Importazione "tutto o niente": una sola transazione per tutti gli ordini.
-        // Se uno qualsiasi fallisce viene fatto rollback e nel DB non resta nulla.
-        async ImportOrders(orders: Order[]): Promise<ImportSummary>{
-            return withPool(async(pool) => {
+        async ImportOrders(orders: Order[]): Promise<ImportSummary> {
+            return withPool(async (pool) => {
                 const tx = new sql.Transaction(pool);
-                // SERIALIZABLE: evita che due import concorrenti inseriscano lo stesso Id
                 await tx.begin(sql.ISOLATION_LEVEL.SERIALIZABLE);
 
                 try {
@@ -100,14 +84,25 @@ export function Services() : OrderService{
                     let updated = 0;
 
                     for (const order of orders) {
-                        const result = await new sql.Request(tx)
+                        const existing = await tx.request()
                             .input('Id', sql.UniqueIdentifier, order.Id)
-                            .input('Status', sql.NVarChar(7), order.status)
-                            .input('Nome', sql.NVarChar(50), order.nome)
-                            .query(UPSERT_SQL);
+                            .query('SELECT 1 FROM Orders WITH (UPDLOCK, HOLDLOCK) WHERE Id = @Id');
 
-                        if (result.recordset[0].created) created++;
-                        else updated++;
+                        if (existing.recordset.length === 0) {
+                            await tx.request()
+                                .input('Id', sql.UniqueIdentifier, order.Id)
+                                .input('Status', sql.NVarChar(7), order.Status)
+                                .input('Nome', sql.NVarChar(50), order.Nome)
+                                .query('INSERT INTO Orders (Id, Status, Nome) VALUES (@Id, @Status, @Nome)');
+                            created++;
+                        } else {
+                            await tx.request()
+                                .input('Id', sql.UniqueIdentifier, order.Id)
+                                .input('Status', sql.NVarChar(7), order.Status)
+                                .input('Nome', sql.NVarChar(50), order.Nome)
+                                .query('UPDATE Orders SET Status = @Status, Nome = @Nome WHERE Id = @Id');
+                            updated++;
+                        }
                     }
 
                     await tx.commit();
@@ -116,11 +111,10 @@ export function Services() : OrderService{
                     try {
                         await tx.rollback();
                     } catch {
-                        // transazione già chiusa dal driver: niente da fare
                     }
                     throw error;
                 }
-            })
+            });
         }
     }
 }
