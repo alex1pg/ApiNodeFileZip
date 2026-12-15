@@ -7,7 +7,7 @@ const buildApp = async (options: FastifyServerOptions & { swagger?: boolean }) =
         await reply.send({ hello: 'world' });
     }); 
 
-    app.post<{Body: /* TODO: definete tipo*/}>('/upload',async(request,reply) => {
+    app.post<{Body: /* TODO: definete tipo*/any}>('/upload',async(request,reply) => {
 
     });
     return app;
