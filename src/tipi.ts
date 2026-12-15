@@ -1,0 +1,1 @@
+export type order = {Id:string, status: "Pending" | " Ready"}

@@ -1,7 +1,5 @@
 import Fastify, { type FastifyServerOptions } from 'fastify';
 
-type order = {Id:string, status: "Pending" | " Ready"}
-
 const buildApp = async (options: FastifyServerOptions & { swagger?: boolean }) => {
     const app = Fastify(options);
 
