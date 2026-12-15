@@ -1,4 +1,4 @@
-import buildApp from './app.js';
+import buildApp from './app.ts';
 
 const app = await buildApp({ logger: true, swagger: true });
 
