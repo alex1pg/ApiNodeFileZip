@@ -1,1 +1,1 @@
-export type order = {Id:string, status: "Pending" | " Ready"}
+export type Order = {Id:string, status: "Pending" | " Ready"}
