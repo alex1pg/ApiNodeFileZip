@@ -1,4 +1,5 @@
 import Fastify, { type FastifyServerOptions } from 'fastify';
+import { importazione, esportazione } from './controller.ts';
 
 const buildApp = async (options: FastifyServerOptions & { swagger?: boolean }) => {
     const app = Fastify(options);
@@ -10,6 +11,10 @@ const buildApp = async (options: FastifyServerOptions & { swagger?: boolean }) =
     app.post<{Body: /* TODO: definete tipo*/any}>('/upload',async(request,reply) => {
 
     });
+
+    app.get<{limit: number, offset: number}>('/download',async(request,reply) => {
+
+    })
     return app;
 };
 
