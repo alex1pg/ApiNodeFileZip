@@ -1,6 +1,7 @@
-import sql,{ConnectionPool} from 'mssql';
-import { connectDatabase } from './db';
-import type { Order } from './tipi';
+import sql from 'mssql'
+import type { ConnectionPool } from 'mssql'
+import { connectDatabase } from './db.ts';
+import type { Order } from './tipi.ts';
 
 interface OrderService {
     GetOrderById(id: string): Promise<Order | null>;
