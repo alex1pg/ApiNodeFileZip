@@ -5,8 +5,6 @@ import readRoutes from './routes/read.ts';
 const buildApp = async (options: FastifyServerOptions & { swagger?: boolean }) => {
     const app = Fastify(options);
 
-    await app.register(multipart);
-
     await app.register(multipart, {
         limits: {
             fileSize: 5 * 1024 * 1024, // 5 MB per il file caricato
