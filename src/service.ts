@@ -2,6 +2,13 @@ import sql,{ConnectionPool} from 'mssql';
 import { connectDatabase } from './db';
 import type { Order } from './tipi';
 
+interface OrderService {
+    GetOrderById(id: string): Promise<Order | null>;
+    CreateOrder(order: Order): Promise<Order>;
+    UpdateOrderStatus(order: Order): Promise<Order>;
+    GetOrders(limit: number, offset: number): Promise<Order[]>;
+}
+
 async function withPool<T>(fn:(pool: ConnectionPool) => Promise<T>): Promise<T>{
     const pool = await connectDatabase();
 
@@ -13,10 +20,16 @@ async function withPool<T>(fn:(pool: ConnectionPool) => Promise<T>): Promise<T>{
     }
 }
 
-export async function Services() : /*TODO : definete tipo*/any{
+export function Services() : OrderService{
     return{
         async GetOrderById(id: string): Promise<Order | null>{
-            throw new Error('Not implemented');
+            return withPool(async(pool) => {
+                const result = await pool
+                    .request()
+                    .input('Id', sql.UniqueIdentifier, id)
+                    .query('SELECT * FROM Orders WHERE Id = @Id');
+                return result.recordset[0] || null;
+            })
         },
 
         async CreateOrder(order: Order) {
@@ -25,16 +38,33 @@ export async function Services() : /*TODO : definete tipo*/any{
                     .request()
                     .input('Id', sql.UniqueIdentifier, order.Id)
                     .input('Status', sql.NVarChar(7), order.status)
-                    .query('INSERT INTO Orders (Id, Status) VALUES (@Id, @Status)');
+                    .input('Nome', sql.NVarChar(50), order.nome)
+                    .query('INSERT INTO Orders (Id, Status, Nome) VALUES (@Id, @Status, @Nome)');
+                return result.recordset[0]
             })
         },
 
         async UpdateOrderStatus(order: Order){
-            throw new Error('Not implemented');
+            return withPool(async(pool) => {
+                const result = await pool
+                    .request()
+                    .input('Id', sql.UniqueIdentifier, order.Id)
+                    .input('Status', sql.NVarChar(7), order.status)
+                    .input('Nome', sql.NVarChar(50), order.nome)
+                    .query('UPDATE Orders SET Status = @Status, Nome = @Nome WHERE Id = @Id');
+                return result.recordset[0]
+            })
         },
 
         async GetOrders(limit: number, offset:number): Promise<Order[]>{
-            throw new Error('Not implemented');
+            return withPool(async(pool) => {
+                const result = await pool
+                    .request()
+                    .input('Limit', sql.Int, limit)
+                    .input('Offset', sql.Int, offset)
+                    .query('SELECT * FROM Orders ORDER BY Id OFFSET @Offset ROWS FETCH NEXT @Limit ROWS ONLY');
+                return result.recordset
+            })
         }
     }
 }
