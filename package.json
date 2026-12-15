@@ -26,6 +26,7 @@
     "mssql": "^12.8.4"
   },
   "devDependencies": {
+    "@types/mssql": "^12.3.2",
     "@types/node": "^26.6.12"
   }
 }
