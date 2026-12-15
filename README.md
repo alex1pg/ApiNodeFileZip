@@ -39,7 +39,7 @@ e poi si potrà avviare il progetto con npm start
 
 ### prova
 
-creare la cartella zip "ordini.zip" con i file json, aprire il prompt dei comandi sulla cartella che contine il file zip e poi eseguire
+creare i file json, per creare un ordine settare Id a "0", mettere i file json in un file zip di nome "ordini.zip", aprire il prompt dei comandi sulla cartella che contine il file zip e poi eseguire
 
 '''
 
