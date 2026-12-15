@@ -1,3 +1,4 @@
+import { fastify } from 'fastify';
 import buildApp from './app.ts';
 
 const app = await buildApp({ logger: true, swagger: true });
